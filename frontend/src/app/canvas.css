@@ -1,0 +1,22 @@
+/* White canvas — interactive dots drawn by InteractiveBackground.tsx */
+
+:root {
+  --mouse-x: 50vw;
+  --mouse-y: 50vh;
+}
+
+.dot-grid-surface {
+  background-color: #ffffff;
+  min-height: 100vh;
+}
+
+/* Main app area: no extra static grid (canvas covers full viewport) */
+.dot-grid-surface--subtle {
+  background-color: transparent;
+}
+
+.site-content {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}

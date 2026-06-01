@@ -1,0 +1,91 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                Int            @id @default(autoincrement())
+  name              String
+  email             String         @unique
+  passwordHash      String
+  role              String         // "Admin", "ProjectManager", "Collaborator"
+  isActive          Boolean        @default(true)
+  mustResetPassword Boolean        @default(true)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  
+  tasksCreated      Task[]         @relation("TaskCreator")
+  tasksAssigned     Task[]         @relation("TaskAssignee")
+  comments          Comment[]
+  attachments       Attachment[]
+  notifications     Notification[]
+}
+
+model Task {
+  id          Int          @id @default(autoincrement())
+  title       String
+  description String?
+  dueDate     DateTime?
+  priority    String       // "Low", "Medium", "High"
+  status      String       // "ToDo", "InProgress", "Completed"
+  
+  creatorId   Int
+  creator     User         @relation("TaskCreator", fields: [creatorId], references: [id])
+  
+  assigneeId  Int?
+  assignee    User?        @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  
+  comments    Comment[]
+  attachments Attachment[]
+  subtasks    Subtask[]
+  
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Subtask {
+  id        Int      @id @default(autoincrement())
+  taskId    Int
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  title     String
+  completed Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  taskId    Int
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  content   String
+  createdAt DateTime @default(now())
+}
+
+model Attachment {
+  id        Int      @id @default(autoincrement())
+  taskId    Int
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  filename  String
+  filepath  String
+  filetype  String
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   String
+  type      String   // "TaskAssignment", "StatusChange", "Comment", "Deadline", "AdminUpdate"
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
